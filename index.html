@@ -18,7 +18,7 @@ button.alt{background:var(--green)}:focus-visible{outline:3px solid var(--coral)
 .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
 .face{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--bg);display:grid;place-items:center;font-weight:600}
 </style></head><body>
-<header><p class="logo">Peercare</p><nav><a href="#find">Book a sitter</a><a href="#sitter">For students</a></nav></header>
+<header><p class="logo">Peercare</p><nav><a href="#find">Book a sitter</a><a href="#sitter">For students</a><a href="#signin">Sign in</a><a href="#register">Register</a></nav></header>
 <main>
 <section id="find"><h1>Pick the hours. Meet your sitter.</h1><p>Student sitters at ฿200 an hour, for 4 to 8 hours.</p>
 <form id="f" class="panel"><div class="grid">
@@ -36,6 +36,8 @@ button.alt{background:var(--green)}:focus-visible{outline:3px solid var(--coral)
 <section id="done"><div class="panel"><h2>Request sent</h2><p id="doneText"></p><p>This is a demo, so no payment was taken.</p><button onclick="location.hash='sitter'">See the sitter’s view</button></div></section>
 <section id="sitter"><h2>Sitter home</h2><div class="panel"><h3>Your checks</h3><p>✓ ID verified<br>✓ Training complete<br>✓ Consent on file</p></div>
 <div class="panel"><h3>New request</h3><p id="req">Saturday, 13:00 to 17:00. You earn ฿800.</p><button class="alt" data-a="Accepted">Accept shift</button><button data-a="Declined">Decline shift</button></div></section>
+<section id="register"><h2>Create your account</h2><form class="panel auth"><label>I am a<select><option>Parent</option><option>Sitter</option><option>Guardian</option></select></label><label>Full name<input required></label><label>Email<input type="email" required></label><label>Password<input type="password" minlength="8" required></label><button>Create account</button></form><a href="#signin">I already have an account</a></section>
+<section id="signin"><h2>Sign in</h2><form class="panel auth"><label>Email<input type="email" required></label><label>Password<input type="password" required></label><button>Sign in</button></form><p>Demo only: nothing is checked or saved. Don’t use a real password.</p><a href="#register">Create an account</a></section>
 </main>
 <footer><p>Peercare is a student project prototype. Sitters and details shown are fictional.</p></footer>
 <script>
@@ -58,8 +60,10 @@ $('f').onsubmit=e=>{e.preventDefault();pick=null;location.hash='list'};
 $('choose').onclick=()=>location.hash='confirm';
 $('pay').onsubmit=e=>{e.preventDefault();$('doneText').textContent=`${pick.n} has your request for ${$('date').value}, ${pad(s)} to ${pad(s+h)}.`;$('req').textContent=`${$('date').value}, ${pad(s)} to ${pad(s+h)}. You earn ฿${h*200}.`;location.hash='done'};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>$('req').textContent=b.dataset.a+'.');
+let user=false;document.querySelectorAll('.auth').forEach(a=>a.onsubmit=e=>{e.preventDefault();user=true;a.reset();location.hash=pick?'confirm':'find'});
 function route(){let v=location.hash.slice(1)||'find';
 if((['profile','confirm','done'].includes(v)&&!pick)||(v=='list'&&!$('date').value))v='find';
+if(v=='confirm'&&!user){location.hash='signin';return}
 if(v=='list')list();
 if(v=='profile')$('who').innerHTML=`<div class="face">${pick.n[0]}</div><h2>${pick.n}, ${pick.a}</h2><p>${pick.t}</p><p>✓ ID verified<br>✓ First-aid trained${pick.a<18?'<br>✓ Guardian consent':''}</p>`;
 if(v=='confirm'){const pay=h*200,br=pick.a<18&&h>4;$('sum').innerHTML=`<p>${pick.n}, ${$('date').value}, ${pad(s)} to ${pad(s+h)}</p><p>Sitter pay: ฿${pay}<br>Service fee 15%: ฿${pay*.15}<br><strong>Total: ฿${pay*1.15}</strong></p>`;$('payBtn').textContent=`Pay ฿${pay*1.15}`;$('adultBox').hidden=!br;$('adult').required=br}
